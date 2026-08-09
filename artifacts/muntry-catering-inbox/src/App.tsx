@@ -87,14 +87,14 @@ const starterEnquiries: Enquiry[] = [
     dateLabel: 'Sat 16 Nov',
     guests: 42,
     menu: 'Long lunch · seasonal sharing',
-    location: 'Surry Hills, NSW',
+    location: 'Subiaco, WA',
     value: 2860,
     urgency: 'Urgent',
     lastMessage: 'Would love to know if you can do a long lunch for 42?',
     time: '8m ago',
     messages: [
       { from: 'customer', text: 'Hi! I found you through the gorgeous pasta reel. Would love to know if you can do a long lunch for 42 people on Saturday 16 November?', time: '10:14 am' },
-      { from: 'customer', text: 'We are thinking seasonal sharing plates, nothing too formal. It is for my mum’s 60th in Surry Hills.', time: '10:15 am' },
+      { from: 'customer', text: 'We are thinking seasonal sharing plates, nothing too formal. It is for my mum’s 60th in Subiaco.', time: '10:15 am' },
     ],
   },
   {
@@ -108,13 +108,13 @@ const starterEnquiries: Enquiry[] = [
     dateLabel: 'Sat 30 Nov',
     guests: 18,
     menu: 'Canapés · rooftop drinks',
-    location: 'Barangaroo, NSW',
+    location: 'Cottesloe, WA',
     value: 1540,
     urgency: 'This week',
     lastMessage: 'Do you have availability for a rooftop birthday?',
     time: '34m ago',
     messages: [
-      { from: 'customer', text: 'Hello! Do you have availability for a rooftop birthday at Barangaroo on the 30th? Around 18 people, mostly canapés and drinks.', time: '9:48 am' },
+      { from: 'customer', text: 'Hello! Do you have availability for a rooftop birthday in Cottesloe on the 30th? Around 18 people, mostly canapés and drinks.', time: '9:48 am' },
     ],
   },
   {
@@ -128,13 +128,13 @@ const starterEnquiries: Enquiry[] = [
     dateLabel: 'Sat 7 Dec',
     guests: 75,
     menu: 'South Indian feast · vegan',
-    location: 'Newtown, NSW',
+    location: 'Leederville, WA',
     value: 4980,
     urgency: 'On track',
     lastMessage: 'Thank you, this sounds exactly like the feeling we want.',
     time: '2h ago',
     messages: [
-      { from: 'customer', text: 'We are planning a studio opening in Newtown for 75 guests. Could you share a menu with a strong South Indian and vegan point of view?', time: 'Yesterday' },
+      { from: 'customer', text: 'We are planning a studio opening in Leederville for 75 guests. Could you share a menu with a strong South Indian and vegan point of view?', time: 'Yesterday' },
       { from: 'muntry', text: 'Absolutely, Priya. I have pencilled in 7 December and will send over a first menu this afternoon. The jackfruit biryani is a favourite for this kind of gathering.', time: 'Yesterday' },
       { from: 'customer', text: 'Thank you, this sounds exactly like the feeling we want.', time: '2h ago' },
     ],
@@ -150,13 +150,13 @@ const starterEnquiries: Enquiry[] = [
     dateLabel: 'Sat 23 Nov',
     guests: 55,
     menu: 'Wood-fired dinner · dessert',
-    location: 'Marrickville, NSW',
+    location: 'Fremantle, WA',
     value: 3675,
     urgency: 'This week',
     lastMessage: 'The quote looks great — can we add one more dessert?',
     time: 'Yesterday',
     messages: [
-      { from: 'customer', text: 'It is a 55-person engagement dinner in Marrickville on 23 November. We love the wood-fired menu on your site.', time: 'Mon' },
+      { from: 'customer', text: 'It is a 55-person engagement dinner in Fremantle on 23 November. We love the wood-fired menu on your site.', time: 'Mon' },
       { from: 'muntry', text: 'Hi Tom, your tailored quote is ready. I have included family-style starters, wood-fired mains and the olive oil cake you mentioned.', time: 'Mon' },
       { from: 'customer', text: 'The quote looks great — can we add one more dessert? Maybe the chocolate tart as well?', time: 'Yesterday' },
     ],
@@ -172,13 +172,13 @@ const starterEnquiries: Enquiry[] = [
     dateLabel: 'Sat 9 Nov',
     guests: 32,
     menu: 'Garden lunch · grazing table',
-    location: 'Balmain, NSW',
+    location: 'Claremont, WA',
     value: 2240,
     urgency: 'On track',
     lastMessage: 'Deposit is through. We cannot wait.',
     time: '2d ago',
     messages: [
-      { from: 'customer', text: 'The garden lunch menu for 32 sounds perfect for our Balmain home.', time: 'Tue' },
+      { from: 'customer', text: 'The garden lunch menu for 32 sounds perfect for our Claremont garden.', time: 'Tue' },
       { from: 'muntry', text: 'Wonderful. I have sent the booking details and a simple run sheet for the day.', time: 'Tue' },
       { from: 'customer', text: 'Deposit is through. We cannot wait.', time: '2d ago' },
     ],
@@ -194,7 +194,7 @@ const starterEnquiries: Enquiry[] = [
     dateLabel: 'Sat 26 Oct',
     guests: 64,
     menu: 'Wedding feast · late night snack',
-    location: 'The Grounds, Alexandria',
+    location: 'The Flour Factory, Perth',
     value: 6120,
     urgency: 'On track',
     lastMessage: 'You made the whole night feel effortless. Thank you.',
@@ -334,7 +334,7 @@ function Sidebar({ activeView, setActiveView, collapsed, setCollapsed, onConnect
   return (
     <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`} data-testid="sidebar">
       <div className="sidebar-head"><Logo /><button className="icon-button sidebar-collapse" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} data-testid="button-toggle-sidebar">{collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button></div>
-      <div className="workspace-switcher"><div className="workspace-avatar">L</div><div className="workspace-copy"><strong>Little Juniper</strong><span>Newtown · Sydney</span></div><ChevronDown size={15} /></div>
+      <div className="workspace-switcher"><div className="workspace-avatar">L</div><div className="workspace-copy"><strong>Little Juniper</strong><span>Subiaco · Perth</span></div><ChevronDown size={15} /></div>
       <nav className="primary-nav">
         <div className="nav-label">Workspace</div>
         <button className={`nav-item ${activeView === 'inbox' ? 'active' : ''}`} onClick={() => setActiveView('inbox')} data-testid="button-nav-inbox"><Inbox size={18} /><span>Inbox & board</span><b>6</b></button>
