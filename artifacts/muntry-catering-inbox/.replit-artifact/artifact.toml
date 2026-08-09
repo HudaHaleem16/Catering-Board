@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "muntry.au — Catering Inbox"
+description = "A clean Instagram message workspace for small catering businesses to triage enquiries, track payment status, and move conversations through a colour-coded kanban board."
+version = "1.0.0"
+id = "artifacts/muntry-catering-inbox"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23737
+
+[services.development]
+run = "pnpm --filter @workspace/muntry-catering-inbox run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/muntry-catering-inbox", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/muntry-catering-inbox/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23737"
+BASE_PATH = "/"
