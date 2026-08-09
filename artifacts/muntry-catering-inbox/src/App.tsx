@@ -26,11 +26,15 @@ import {
   MoveRight,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
+  Receipt,
   Search,
   Send,
   Settings2,
   Sparkles,
   StickyNote,
+  Trash2,
+  UtensilsCrossed,
   UserRound,
   Users,
   X,
@@ -46,6 +50,10 @@ import {
 const queryClient = new QueryClient();
 
 type Stage = 'new' | 'contacted' | 'quote' | 'paid' | 'done';
+
+type MenuItem = { id: string; name: string; description: string; pricePerHead: number };
+type PricingSettings = { minGuests: number; minSpend: number; depositPercent: number; travelFee: number };
+type AddOnService = { id: string; name: string; unit: 'per person' | 'per event' | 'per hour'; price: number };
 
 type Enquiry = {
   id: string;
@@ -411,14 +419,184 @@ function ConnectPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+const starterMenuItems: MenuItem[] = [
+  { id: 'm1', name: 'Long Lunch – Seasonal Sharing', description: 'Generous sharing plates, roasted veg, fresh breads & dips', pricePerHead: 68 },
+  { id: 'm2', name: 'Canapés & Drinks', description: 'Bite-sized savouries & sweets, great for standing events', pricePerHead: 42 },
+  { id: 'm3', name: 'Wood-Fired Dinner', description: 'Family-style mains, fire-roasted sides & olive oil cake', pricePerHead: 85 },
+  { id: 'm4', name: 'Garden Grazing Table', description: 'Styled spread with charcuterie, cheese, fruits & florals', pricePerHead: 55 },
+];
+
+const starterAddOns: AddOnService[] = [
+  { id: 'a1', name: 'Wait staff', unit: 'per person', price: 45 },
+  { id: 'a2', name: 'Equipment hire', unit: 'per event', price: 350 },
+  { id: 'a3', name: 'Floral styling', unit: 'per event', price: 280 },
+  { id: 'a4', name: 'Late-night snack station', unit: 'per person', price: 18 },
+];
+
 function SettingsView({ onConnect }: { onConnect: () => void }) {
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(starterMenuItems);
+  const [pricing, setPricing] = useState<PricingSettings>({ minGuests: 20, minSpend: 1800, depositPercent: 30, travelFee: 60 });
+  const [addOns, setAddOns] = useState<AddOnService[]>(starterAddOns);
+  const [saved, setSaved] = useState(false);
+
+  const updateMenuItem = (id: string, field: keyof MenuItem, value: string | number) =>
+    setMenuItems((prev) => prev.map((item) => item.id === id ? { ...item, [field]: value } : item));
+  const removeMenuItem = (id: string) => setMenuItems((prev) => prev.filter((item) => item.id !== id));
+  const addMenuItem = () => setMenuItems((prev) => [...prev, { id: `m${Date.now()}`, name: '', description: '', pricePerHead: 0 }]);
+
+  const updateAddOn = (id: string, field: keyof AddOnService, value: string | number) =>
+    setAddOns((prev) => prev.map((item) => item.id === id ? { ...item, [field]: value } : item));
+  const removeAddOn = (id: string) => setAddOns((prev) => prev.filter((item) => item.id !== id));
+  const addAddOn = () => setAddOns((prev) => [...prev, { id: `a${Date.now()}`, name: '', unit: 'per event', price: 0 }]);
+
+  const handleSave = () => { setSaved(true); window.setTimeout(() => setSaved(false), 2000); };
+
   return (
     <div className="settings-view" data-testid="settings-view">
       <div className="page-heading"><div><span className="eyebrow">Workspace settings</span><h1>Make muntry yours.</h1><p>Keep the details your customers feel in every reply.</p></div></div>
       <div className="settings-grid">
-        <section className="settings-card identity-card"><div className="settings-card-head"><div className="settings-icon"><Sparkles size={17} /></div><div><h3>Business identity</h3><p>The details shown in your workspace.</p></div></div><label>Business name<input defaultValue="Little Juniper Catering" data-testid="input-business-name" /></label><label>Reply signature<textarea defaultValue={'Alex · Little Juniper\\nMade for good gatherings.'} rows={3} data-testid="input-reply-signature" /></label><button className="secondary-button" data-testid="button-save-settings">Save changes</button></section>
-        <section className="settings-card connection-card"><div className="settings-card-head"><div className="settings-icon instagram-tint"><Instagram size={17} /></div><div><h3>Connected channels</h3><p>Where new enquiries arrive.</p></div></div><div className="channel-row"><div className="channel-logo"><Instagram size={18} /></div><div><strong>Instagram</strong><span>Prototype workspace · not connected</span></div><button className="secondary-button small" onClick={onConnect} data-testid="button-connect-settings">Connect</button></div><div className="settings-footnote"><Bell size={15} /> When connected, new messages will appear in New automatically.</div></section>
-        <section className="settings-card workflow-card"><div className="settings-card-head"><div className="settings-icon"><MoveRight size={17} /></div><div><h3>Your pipeline</h3><p>A simple path from hello to booked.</p></div></div><div className="workflow-list">{stageMeta.map((stage, index) => <div key={stage.id} className="workflow-item"><span className={`workflow-dot dot-${stage.tone}`}>{index + 1}</span><div><strong>{stage.label}</strong><span>{stage.detail}</span></div>{index < stageMeta.length - 1 && <ChevronRight size={15} />}</div>)}</div></section>
+
+        {/* ── Identity ── */}
+        <section className="settings-card identity-card">
+          <div className="settings-card-head"><div className="settings-icon"><Sparkles size={17} /></div><div><h3>Business identity</h3><p>The details shown in your workspace.</p></div></div>
+          <label>Business name<input defaultValue="Little Juniper Catering" data-testid="input-business-name" /></label>
+          <label>Reply signature<textarea defaultValue={'Alex · Little Juniper\nMade for good gatherings.'} rows={3} data-testid="input-reply-signature" /></label>
+          <button className="secondary-button" onClick={handleSave} data-testid="button-save-settings">{saved ? <><Check size={13} /> Saved</> : 'Save changes'}</button>
+        </section>
+
+        {/* ── Channels ── */}
+        <section className="settings-card connection-card">
+          <div className="settings-card-head"><div className="settings-icon instagram-tint"><Instagram size={17} /></div><div><h3>Connected channels</h3><p>Where new enquiries arrive.</p></div></div>
+          <div className="channel-row"><div className="channel-logo"><Instagram size={18} /></div><div><strong>Instagram</strong><span>Prototype workspace · not connected</span></div><button className="secondary-button small" onClick={onConnect} data-testid="button-connect-settings">Connect</button></div>
+          <div className="settings-footnote"><Bell size={15} /> When connected, new messages will appear in New automatically.</div>
+        </section>
+
+        {/* ── Pipeline ── */}
+        <section className="settings-card workflow-card">
+          <div className="settings-card-head"><div className="settings-icon"><MoveRight size={17} /></div><div><h3>Your pipeline</h3><p>A simple path from hello to booked.</p></div></div>
+          <div className="workflow-list">{stageMeta.map((stage, index) => <div key={stage.id} className="workflow-item"><span className={`workflow-dot dot-${stage.tone}`}>{index + 1}</span><div><strong>{stage.label}</strong><span>{stage.detail}</span></div>{index < stageMeta.length - 1 && <ChevronRight size={15} />}</div>)}</div>
+        </section>
+
+        {/* ── Menu packages ── */}
+        <section className="settings-card menu-card" data-testid="menu-card">
+          <div className="settings-card-head"><div className="settings-icon menu-tint"><UtensilsCrossed size={17} /></div><div><h3>Menu packages</h3><p>Your signature offerings shown in quotes and replies.</p></div></div>
+          <div className="editable-list">
+            <div className="editable-list-head">
+              <span>Package name</span><span>Short description</span><span>Per head</span><span />
+            </div>
+            {menuItems.map((item) => (
+              <div className="editable-row" key={item.id}>
+                <input
+                  className="editable-input name-input"
+                  value={item.name}
+                  onChange={(e) => updateMenuItem(item.id, 'name', e.target.value)}
+                  placeholder="e.g. Wood-Fired Dinner"
+                  data-testid={`menu-name-${item.id}`}
+                />
+                <input
+                  className="editable-input desc-input"
+                  value={item.description}
+                  onChange={(e) => updateMenuItem(item.id, 'description', e.target.value)}
+                  placeholder="Brief description…"
+                  data-testid={`menu-desc-${item.id}`}
+                />
+                <div className="price-input-wrap">
+                  <span>$</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={item.pricePerHead || ''}
+                    onChange={(e) => updateMenuItem(item.id, 'pricePerHead', parseFloat(e.target.value) || 0)}
+                    placeholder="0"
+                    data-testid={`menu-price-${item.id}`}
+                  />
+                </div>
+                <button className="row-delete-button" onClick={() => removeMenuItem(item.id)} aria-label="Remove menu item" data-testid={`menu-remove-${item.id}`}><Trash2 size={13} /></button>
+              </div>
+            ))}
+          </div>
+          <button className="add-row-button" onClick={addMenuItem} data-testid="button-add-menu-item"><Plus size={13} /> Add package</button>
+        </section>
+
+        {/* ── Pricing ── */}
+        <section className="settings-card pricing-card" data-testid="pricing-card">
+          <div className="settings-card-head"><div className="settings-icon pricing-tint"><Receipt size={17} /></div><div><h3>Pricing rules</h3><p>Defaults applied to every new quote.</p></div></div>
+          <div className="pricing-fields">
+            <label className="pricing-field">
+              Minimum guests
+              <div className="price-input-wrap no-prefix">
+                <input type="number" min={1} value={pricing.minGuests} onChange={(e) => setPricing((p) => ({ ...p, minGuests: parseInt(e.target.value) || 0 }))} data-testid="pricing-min-guests" />
+              </div>
+            </label>
+            <label className="pricing-field">
+              Minimum spend
+              <div className="price-input-wrap">
+                <span>$</span>
+                <input type="number" min={0} value={pricing.minSpend} onChange={(e) => setPricing((p) => ({ ...p, minSpend: parseFloat(e.target.value) || 0 }))} data-testid="pricing-min-spend" />
+              </div>
+            </label>
+            <label className="pricing-field">
+              Deposit required
+              <div className="price-input-wrap no-prefix suffix-input">
+                <input type="number" min={0} max={100} value={pricing.depositPercent} onChange={(e) => setPricing((p) => ({ ...p, depositPercent: parseFloat(e.target.value) || 0 }))} data-testid="pricing-deposit" />
+                <span className="input-suffix">%</span>
+              </div>
+            </label>
+            <label className="pricing-field">
+              Travel fee
+              <div className="price-input-wrap">
+                <span>$</span>
+                <input type="number" min={0} value={pricing.travelFee} onChange={(e) => setPricing((p) => ({ ...p, travelFee: parseFloat(e.target.value) || 0 }))} data-testid="pricing-travel-fee" />
+              </div>
+            </label>
+          </div>
+          <p className="settings-footnote" style={{ marginTop: 18 }}><DollarSign size={13} /> These defaults pre-fill quotes but can be adjusted per enquiry.</p>
+        </section>
+
+        {/* ── Additional services ── */}
+        <section className="settings-card addons-card" data-testid="addons-card">
+          <div className="settings-card-head"><div className="settings-icon addons-tint"><Users size={17} /></div><div><h3>Additional services</h3><p>Optional extras you offer on top of catering.</p></div></div>
+          <div className="editable-list">
+            <div className="editable-list-head addons-head">
+              <span>Service</span><span>Rate</span><span>Unit</span><span />
+            </div>
+            {addOns.map((addon) => (
+              <div className="editable-row addon-row" key={addon.id}>
+                <input
+                  className="editable-input name-input"
+                  value={addon.name}
+                  onChange={(e) => updateAddOn(addon.id, 'name', e.target.value)}
+                  placeholder="e.g. Wait staff"
+                  data-testid={`addon-name-${addon.id}`}
+                />
+                <div className="price-input-wrap">
+                  <span>$</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={addon.price || ''}
+                    onChange={(e) => updateAddOn(addon.id, 'price', parseFloat(e.target.value) || 0)}
+                    placeholder="0"
+                    data-testid={`addon-price-${addon.id}`}
+                  />
+                </div>
+                <select
+                  className="unit-select"
+                  value={addon.unit}
+                  onChange={(e) => updateAddOn(addon.id, 'unit', e.target.value as AddOnService['unit'])}
+                  data-testid={`addon-unit-${addon.id}`}
+                >
+                  <option value="per person">per person</option>
+                  <option value="per event">per event</option>
+                  <option value="per hour">per hour</option>
+                </select>
+                <button className="row-delete-button" onClick={() => removeAddOn(addon.id)} aria-label="Remove service" data-testid={`addon-remove-${addon.id}`}><Trash2 size={13} /></button>
+              </div>
+            ))}
+          </div>
+          <button className="add-row-button" onClick={addAddOn} data-testid="button-add-addon"><Plus size={13} /> Add service</button>
+        </section>
+
       </div>
     </div>
   );
