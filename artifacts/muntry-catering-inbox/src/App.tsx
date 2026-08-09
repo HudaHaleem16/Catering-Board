@@ -11,6 +11,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleDot,
   DollarSign,
@@ -266,7 +267,70 @@ function EnquiryCard({ enquiry, onOpen, onMove }: { enquiry: Enquiry; onOpen: ()
   );
 }
 
-function Sidebar({ activeView, setActiveView, collapsed, setCollapsed, onConnect }: { activeView: string; setActiveView: (view: string) => void; collapsed: boolean; setCollapsed: (value: boolean) => void; onConnect: () => void }) {
+function MiniCalendar({ enquiries }: { enquiries: Enquiry[] }) {
+  const [viewDate, setViewDate] = useState(new Date(2024, 10, 1)); // Nov 2024
+
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+
+  const eventMap = useMemo(() => {
+    const map = new Map<string, Stage>();
+    enquiries.forEach((e) => map.set(e.eventDate, e.stage));
+    return map;
+  }, [enquiries]);
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let i = 1; i <= daysInMonth; i++) cells.push(i);
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const dateKey = (day: number) => `${year}-${pad(month + 1)}-${pad(day)}`;
+  const monthLabel = viewDate.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' });
+
+  return (
+    <div className="mini-calendar" data-testid="mini-calendar">
+      <div className="mini-cal-header">
+        <button className="icon-button mini-cal-nav" onClick={() => setViewDate(new Date(year, month - 1, 1))} aria-label="Previous month"><ChevronLeft size={13} /></button>
+        <span className="mini-cal-title">{monthLabel}</span>
+        <button className="icon-button mini-cal-nav" onClick={() => setViewDate(new Date(year, month + 1, 1))} aria-label="Next month"><ChevronRight size={13} /></button>
+      </div>
+      <div className="mini-cal-grid">
+        {['S','M','T','W','T','F','S'].map((d, i) => (
+          <span className="mini-cal-dow" key={i}>{d}</span>
+        ))}
+        {cells.map((day, i) => {
+          const stage = day ? eventMap.get(dateKey(day)) : undefined;
+          return (
+            <span
+              key={i}
+              className={`mini-cal-day${!day ? ' empty' : ''}${stage ? ` event-day stage-dot-${stage}` : ''}`}
+            >
+              {day ?? ''}
+              {stage && <span className="cal-event-dot" />}
+            </span>
+          );
+        })}
+      </div>
+      {[...eventMap.entries()]
+        .filter(([k]) => k.startsWith(`${year}-${pad(month + 1)}`))
+        .slice(0, 3)
+        .map(([dateStr, stage]) => {
+          const enq = enquiries.find((e) => e.eventDate === dateStr);
+          if (!enq) return null;
+          const day = parseInt(dateStr.split('-')[2], 10);
+          return (
+            <div className={`cal-event-row cal-row-${stage}`} key={dateStr}>
+              <span className="cal-row-dot" /><span className="cal-row-day">{day}</span><span className="cal-row-name">{enq.name.split(' ')[0]}</span><span className="cal-row-guests">{enq.guests}p</span>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
+function Sidebar({ activeView, setActiveView, collapsed, setCollapsed, onConnect, enquiries }: { activeView: string; setActiveView: (view: string) => void; collapsed: boolean; setCollapsed: (value: boolean) => void; onConnect: () => void; enquiries: Enquiry[] }) {
   return (
     <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`} data-testid="sidebar">
       <div className="sidebar-head"><Logo /><button className="icon-button sidebar-collapse" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} data-testid="button-toggle-sidebar">{collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button></div>
@@ -276,6 +340,7 @@ function Sidebar({ activeView, setActiveView, collapsed, setCollapsed, onConnect
         <button className={`nav-item ${activeView === 'inbox' ? 'active' : ''}`} onClick={() => setActiveView('inbox')} data-testid="button-nav-inbox"><Inbox size={18} /><span>Inbox & board</span><b>6</b></button>
         <button className={`nav-item ${activeView === 'settings' ? 'active' : ''}`} onClick={() => setActiveView('settings')} data-testid="button-nav-settings"><Settings2 size={18} /><span>Business settings</span></button>
       </nav>
+      <MiniCalendar enquiries={enquiries} />
       <div className="sidebar-bottom">
         <div className="connection-mini"><span className="connection-dot" /><div><strong>Instagram</strong><span>Prototype mode</span></div><Link2 size={15} /></div>
         <button className="connect-link" onClick={onConnect} data-testid="button-connect-sidebar"><Instagram size={16} /> Connect Instagram</button>
@@ -394,8 +459,8 @@ function Home() {
   return (
     <div className="muntry-app">
       <div className="mobile-topbar"><button className="icon-button" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation" data-testid="button-open-navigation"><Menu size={20} /></button><Logo /><div className="live-indicator"><span />Live</div></div>
-      <Sidebar activeView={activeView} setActiveView={(view) => { setActiveView(view); setMobileNavOpen(false); }} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} onConnect={() => setConnectOpen(true)} />
-      {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)}><div onClick={(event) => event.stopPropagation()}><Sidebar activeView={activeView} setActiveView={(view) => { setActiveView(view); setMobileNavOpen(false); }} collapsed={false} setCollapsed={() => undefined} onConnect={() => setConnectOpen(true)} /></div></div>}
+      <Sidebar activeView={activeView} setActiveView={(view) => { setActiveView(view); setMobileNavOpen(false); }} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} onConnect={() => setConnectOpen(true)} enquiries={enquiries} />
+      {mobileNavOpen && <div className="mobile-nav-backdrop" onClick={() => setMobileNavOpen(false)}><div onClick={(event) => event.stopPropagation()}><Sidebar activeView={activeView} setActiveView={(view) => { setActiveView(view); setMobileNavOpen(false); }} collapsed={false} setCollapsed={() => undefined} onConnect={() => setConnectOpen(true)} enquiries={enquiries} /></div></div>}
       <main className="main-area">
         <header className="topbar"><div className="breadcrumb"><span>Little Juniper</span><ChevronRight size={14} /><strong>{activeView === 'settings' ? 'Business settings' : 'Inbox & board'}</strong></div><div className="topbar-actions"><div className="live-indicator"><span />Prototype workspace</div><button className="icon-button" aria-label="Notifications" data-testid="button-notifications"><Bell size={18} /></button></div></header>
         {activeView === 'settings' ? <SettingsView onConnect={() => setConnectOpen(true)} /> : (

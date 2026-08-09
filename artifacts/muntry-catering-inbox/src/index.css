@@ -101,6 +101,34 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .nav-item.active { color: #fff6e5; background: #316360; box-shadow: inset 3px 0 #f38e70; }
 .nav-item b { margin-left: auto; font-family: var(--app-font-mono); font-weight: 400; font-size: 10px; padding: 3px 6px; border-radius: 20px; color: #f7d0a3; background: rgba(246, 188, 121, .16); }
 .sidebar-bottom { margin-top: auto; }
+.mini-calendar { margin: 18px 0 14px; padding: 12px 10px 10px; background: rgba(10,39,38,.32); border: 1px solid rgba(195,223,201,.13); border-radius: 11px; }
+.mini-cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.mini-cal-title { color: #b8d0c5; font-size: 9px; font-family: var(--app-font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.mini-cal-nav { color: #6d9589; padding: 2px; border-radius: 5px; }
+.mini-cal-nav:hover { background: rgba(255,255,255,.09); color: #d0e5d8; }
+.mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px 0; margin-bottom: 9px; }
+.mini-cal-dow { color: #5e8072; font-family: var(--app-font-mono); font-size: 7px; text-align: center; padding: 0 0 6px; }
+.mini-cal-day { color: #8aab9e; font-size: 9px; text-align: center; padding: 4px 1px 6px; border-radius: 4px; position: relative; line-height: 1; transition: background .13s; }
+.mini-cal-day.empty { pointer-events: none; }
+.mini-cal-day.event-day { color: #f0e8d4; font-weight: 700; }
+.cal-event-dot { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; }
+.stage-dot-new .cal-event-dot { background: #e77d66; }
+.stage-dot-contacted .cal-event-dot { background: #75a6aa; }
+.stage-dot-quote .cal-event-dot { background: #d49b57; }
+.stage-dot-paid .cal-event-dot { background: #6ea482; }
+.stage-dot-done .cal-event-dot { background: #987eaa; }
+.cal-event-row { display: flex; align-items: center; gap: 5px; padding: 4px 2px; border-top: 1px solid rgba(195,223,201,.09); }
+.cal-event-row:first-of-type { margin-top: 2px; }
+.cal-row-dot { width: 5px; height: 5px; border-radius: 50%; flex: 0 0 auto; }
+.cal-row-new .cal-row-dot { background: #e77d66; }
+.cal-row-contacted .cal-row-dot { background: #75a6aa; }
+.cal-row-quote .cal-row-dot { background: #d49b57; }
+.cal-row-paid .cal-row-dot { background: #6ea482; }
+.cal-row-done .cal-row-dot { background: #987eaa; }
+.cal-row-day { color: #9dbcb0; font-family: var(--app-font-mono); font-size: 8px; min-width: 13px; }
+.cal-row-name { color: #d2e5da; font-size: 9px; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-row-guests { color: #6e9185; font-family: var(--app-font-mono); font-size: 8px; }
+.sidebar-collapsed .mini-calendar { display: none; }
 .connection-mini { display: flex; align-items: center; gap: 9px; border-top: 1px solid rgba(215,231,212,.13); border-bottom: 1px solid rgba(215,231,212,.13); padding: 15px 7px; margin-bottom: 10px; }
 .connection-dot, .live-indicator > span { width: 7px; height: 7px; border-radius: 50%; background: #87c697; box-shadow: 0 0 0 3px rgba(135,198,151,.13); display: inline-block; }
 .connection-mini div { flex: 1; }.connection-mini strong { display: block; color: #eaf2e7; font-size: 11px; }.connection-mini span:not(.connection-dot) { color: #89aa9f; font-size: 10px; display: block; margin-top: 2px; }
