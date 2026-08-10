@@ -19,6 +19,7 @@ import {
   Inbox,
   Instagram,
   Link2,
+  Loader2,
   MapPin,
   Menu,
   MessageCircle,
@@ -37,6 +38,7 @@ import {
   UtensilsCrossed,
   UserRound,
   Users,
+  Wand2,
   X,
   Zap,
 } from 'lucide-react';
@@ -361,9 +363,39 @@ function Sidebar({ activeView, setActiveView, collapsed, setCollapsed, onConnect
 function ConversationPanel({ enquiry, onClose, onSend, onNote, onMove }: { enquiry: Enquiry; onClose: () => void; onSend: (message: string) => void; onNote: (note: string) => void; onMove: (stage: Stage) => void }) {
   const [reply, setReply] = useState('');
   const [note, setNote] = useState(enquiry.note ?? '');
+  const [drafting, setDrafting] = useState(false);
+  const [draftError, setDraftError] = useState('');
   const currentIndex = stageMeta.findIndex((item) => item.id === enquiry.stage);
   const nextStage = stageMeta[currentIndex + 1];
   const submitReply = () => { if (!reply.trim()) return; onSend(reply.trim()); setReply(''); };
+
+  const draftWithClaude = async () => {
+    setDrafting(true);
+    setDraftError('');
+    try {
+      const res = await fetch('/api/draft-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: enquiry.name,
+          messages: enquiry.messages,
+          menu: enquiry.menu,
+          guests: enquiry.guests,
+          location: enquiry.location,
+          dateLabel: enquiry.dateLabel,
+          stage: enquiry.stage,
+        }),
+      });
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json() as { reply: string };
+      setReply(data.reply);
+    } catch {
+      setDraftError('Could not reach Claude. Try again.');
+    } finally {
+      setDrafting(false);
+    }
+  };
+
   return (
     <section className="conversation-panel" data-testid={`conversation-${enquiry.id}`}>
       <div className="conversation-head">
@@ -393,10 +425,17 @@ function ConversationPanel({ enquiry, onClose, onSend, onNote, onMove }: { enqui
       </div>
       <div className="conversation-footer">
         {nextStage && <button className="move-stage-button" onClick={() => onMove(nextStage.id)} data-testid="button-move-conversation"><CheckCircle2 size={15} /> Mark {nextStage.label}</button>}
-        <div className="reply-box">
-          <textarea value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a warm reply…" rows={2} data-testid="input-reply" onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submitReply(); } }} />
-          <button className="send-button" onClick={submitReply} aria-label="Send reply" data-testid="button-send-reply"><Send size={16} /></button>
+        <div className={`reply-box ${drafting ? 'reply-box-loading' : ''}`}>
+          <textarea value={drafting ? '' : reply} onChange={(event) => setReply(event.target.value)} placeholder={drafting ? 'Claude is drafting…' : 'Write a warm reply…'} rows={2} data-testid="input-reply" disabled={drafting} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submitReply(); } }} />
+          <div className="reply-actions">
+            <button className="draft-button" onClick={draftWithClaude} disabled={drafting} aria-label="Draft with Claude" data-testid="button-draft-claude" title="Draft with Claude">
+              {drafting ? <Loader2 size={14} className="spin" /> : <Wand2 size={14} />}
+              {drafting ? 'Drafting…' : 'Draft'}
+            </button>
+            <button className="send-button" onClick={submitReply} aria-label="Send reply" data-testid="button-send-reply" disabled={drafting}><Send size={16} /></button>
+          </div>
         </div>
+        {draftError && <p className="draft-error">{draftError}</p>}
         <div className="note-box"><StickyNote size={15} /><input value={note} onChange={(event) => setNote(event.target.value)} onBlur={() => onNote(note)} placeholder="Add a private note for your team…" data-testid="input-private-note" /></div>
       </div>
     </section>
