@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import Landing from '@/pages/landing';
 import NotFound from '@/pages/not-found';
 import {
   ArrowLeft,
@@ -43,6 +44,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  Link,
   Route,
   Switch,
   useLocation,
@@ -220,13 +222,14 @@ const formatCurrency = (value: number) => `$${value.toLocaleString('en-AU')}`;
 
 function Logo() {
   return (
-    <div className="brand-lockup" data-testid="brand-muntry">
+    // Links home so the demo isn't a dead end from the landing page.
+    <Link className="brand-lockup" href="/" data-testid="brand-muntry">
       <div className="brand-mark" aria-hidden="true"><span /></div>
       <div>
         <div className="brand-name">muntry<span>.au</span></div>
         <div className="brand-caption">catering inbox</div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -708,7 +711,8 @@ function Router() {
     // survives a page crash.
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={Landing} />
+        <Route path="/app" component={Home} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
